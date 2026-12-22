@@ -1,22 +1,81 @@
-### Implementation Status
+# VYORA – AWS E-Commerce Application Architecture
 
-VYORA is a cloud-based e-commerce application built using AWS services with a focus on scalability, caching, asynchronous order processing, and monitoring.
+A scalable AWS-based e-commerce application built using cloud infrastructure, event-driven processing, caching, and monitoring services.
 
-**Implemented and Verified:**
-- CloudFront with private S3 origin and Origin Access Control.
-- CloudFront path-based routing for frontend and backend APIs.
-- EC2-based Node.js backend behind an Application Load Balancer.
-- EC2 Auto Scaling configuration.
-- Amazon RDS MySQL for relational data storage.
-- Amazon ElastiCache Redis for product caching.
-- Amazon SQS for asynchronous order processing.
-- AWS Lambda for event-driven order processing.
-- Amazon DynamoDB for order tracking.
-- Amazon SNS for email notifications.
-- Amazon CloudWatch for monitoring and logs.
+## AWS Architecture Diagram
 
-**Planned but Not Enabled:**
-- AWS WAF – Not enabled due to cost considerations.
-- Amazon OpenSearch Service – Not deployed due to cost considerations.
+```mermaid
+flowchart TB
+    USER(["Customer / Browser"])
 
-The project prioritizes practical AWS implementation while considering infrastructure costs and resource optimization.
+    subgraph FRONTEND["Frontend & CDN Layer"]
+        CF["Amazon CloudFront"]
+        S3[("Private Amazon S3 Bucket<br/>OAC")]
+    end
+
+    subgraph APP["Application Layer"]
+        ALB["Application Load Balancer"]
+        TG["Target Group"]
+        ASG["EC2 Auto Scaling Group"]
+        EC2["EC2 - Nginx + Node.js"]
+    end
+
+    subgraph DATA["Data & Caching Layer"]
+        REDIS[("ElastiCache Redis")]
+        RDS[("Amazon RDS MySQL")]
+    end
+
+    subgraph EVENTS["Event-Driven Processing"]
+        SQS["Amazon SQS"]
+        LAMBDA["AWS Lambda"]
+        DDB[("Amazon DynamoDB")]
+        SNS["Amazon SNS"]
+        EMAIL(["Customer Email"])
+    end
+
+    CW["Amazon CloudWatch"]
+
+    USER --> CF
+    CF -->|"Default Behavior"| S3
+    CF -->|"/api/* Behavior"| ALB
+    ALB --> TG --> ASG --> EC2
+
+    EC2 <--> REDIS
+    EC2 <--> RDS
+
+    EC2 --> SQS
+    SQS --> LAMBDA
+    LAMBDA --> DDB
+    LAMBDA --> SNS
+    SNS --> EMAIL
+
+    EC2 -.-> CW
+    ALB -.-> CW
+    ASG -.-> CW
+    RDS -.-> CW
+    REDIS -.-> CW
+    SQS -.-> CW
+    LAMBDA -.-> CW
+</mermaid>
+```
+
+## AWS Services
+
+- Amazon S3 – Frontend hosting
+- Amazon CloudFront – CDN and API path routing
+- Application Load Balancer – Traffic distribution
+- Amazon EC2 – Node.js backend
+- EC2 Auto Scaling – Automatic capacity scaling
+- Amazon RDS MySQL – Relational database
+- Amazon ElastiCache Redis – Caching
+- Amazon SQS – Asynchronous order processing
+- AWS Lambda – Event processing
+- Amazon DynamoDB – Order tracking
+- Amazon SNS – Email notifications
+- Amazon CloudWatch – Monitoring and logging
+
+## Implementation Status
+
+Implemented and verified: S3, CloudFront, ALB, EC2, Auto Scaling, RDS, Redis, SQS, Lambda, DynamoDB, SNS and CloudWatch.
+
+Not enabled due to cost considerations: AWS WAF and Amazon OpenSearch Service.
