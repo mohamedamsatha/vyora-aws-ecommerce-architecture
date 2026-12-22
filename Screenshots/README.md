@@ -24,9 +24,7 @@ OAC provides secure access from CloudFront to the private S3 origin.
 
 ## 2. Application Load Balancer
 
-### ALB Listeners
 
-![ALB Listeners](alb-listeners.png)
 
 ### Target Group Healthy Targets
 
