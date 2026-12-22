@@ -4,7 +4,7 @@ A scalable AWS-based e-commerce application built using cloud infrastructure, ev
 
 ## AWS Architecture Diagram
 
-```mermaid
+mermaid
 flowchart TB
     USER(["Customer / Browser"])
 
@@ -57,7 +57,7 @@ flowchart TB
     SQS -.-> CW
     LAMBDA -.-> CW
 </mermaid>
-```
+
 
 ## AWS Services
 
